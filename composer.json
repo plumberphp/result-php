@@ -32,7 +32,7 @@
         "php": "^8.5"
     },
     "require-dev": {
-        "carthage-software/mago": "~1.65.0",
+        "carthage-software/mago": "~1.65.0 || ~1.66.0",
         "infection/infection": "^0.35",
         "nandordudas/state-machine": "^3.1",
         "phpbench/phpbench": "^1.7",
