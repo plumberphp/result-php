@@ -2,3 +2,5 @@
 # GHSA-qm7q-q8h9-jg8q). Drop this once monaco-editor depends on 3.5.0 or later.
 overrides:
   dompurify: ^3.5.0
+  # pptxgenjs asks for image-size 1.x, which has no fix for GHSA-w3rx-r6r6-pgpr. Drop this once it asks for 2.0.3 or later.
+  image-size: ^2.0.3
