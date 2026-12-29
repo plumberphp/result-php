@@ -1,3 +1,7 @@
+---
+description: 'Reading and writing files with typed errors in place of false and warnings.'
+---
+
 # File management
 
 PHP's filesystem functions don't throw: they return `false` and raise a warning. One helper turns that into an `Err` carrying the warning's text, and the operations on top return error classes.

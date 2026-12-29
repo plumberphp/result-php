@@ -1,3 +1,7 @@
+---
+description: 'A PDO transaction that commits on Ok and rolls back on an Err or an exception.'
+---
+
 # Database transaction
 
 A money transfer with PDO. `in_transaction()` bridges transactions to Results: **Ok commits, Err rolls back**, and an exception rolls back and keeps propagating.
@@ -21,6 +25,8 @@ exception propagated: SQLSTATE[HY000]: General error: 1 no such table: ledger
 ```
 
 The failed transfers changed nothing: bob's credit to alice was rolled back. The last line is work that ended the transaction itself and then threw: `in_transaction()` only rolls back while a transaction is open, so the original exception isn't replaced by `rollBack()`'s own error.
+
+If your framework already has a transaction helper, such as Laravel's `DB::transaction()`, keep it and wrap it in [`rollback_on_err()`](../guide/interop.md#transactions-rollback-on-err).
 
 For a whole database layer built on the same rule (typed rows, constraint violations as `Err`s, a cache), see [Database layer](database.md).
 

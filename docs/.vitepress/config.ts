@@ -1,6 +1,9 @@
-import { defineConfig } from 'vitepress'
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { createContentLoader, defineConfig, type DefaultTheme, type SiteConfig } from 'vitepress'
 
 const repo = 'https://github.com/plumberphp/result-php'
+const site = 'https://result-php.plumberphp.dev'
 const packagist = 'https://packagist.org/packages/plumberphp/result-php'
 
 export default defineConfig({
@@ -11,6 +14,8 @@ export default defineConfig({
   cleanUrls: true,
   lastUpdated: true,
   srcExclude: ['README.md'],
+  sitemap: { hostname: site },
+  buildEnd: writeLlmsTxt,
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
     ['meta', { name: 'theme-color', content: '#7c3aed' }],
@@ -28,7 +33,7 @@ export default defineConfig({
       { text: 'API', link: '/reference/api', activeMatch: '/reference/' },
       { text: 'Slides', link: 'https://result-php.plumberphp.dev/slides/' },
       { text: 'Packagist', link: packagist },
-      { text: 'result-ts', link: 'https://nandordudas.github.io/result-ts/' },
+      { text: 'result-ts', link: 'https://result-ts.dev/' },
     ],
     sidebar: {
       '/guide/': [
@@ -41,6 +46,8 @@ export default defineConfig({
             { text: 'Generators', link: '/guide/generators' },
             { text: 'Interop', link: '/guide/interop' },
             { text: 'Static analysis', link: '/guide/static-analysis' },
+            { text: 'Testing', link: '/guide/testing' },
+            { text: 'Troubleshooting', link: '/guide/troubleshooting' },
             { text: 'Coming from result-ts', link: '/guide/from-result-ts' },
             { text: 'AI agent skill', link: '/guide/agent-skill' },
           ],
@@ -65,6 +72,8 @@ export default defineConfig({
           text: 'Reference',
           items: [
             { text: 'API', link: '/reference/api' },
+            { text: 'Release history', link: '/reference/releases' },
+            { text: 'Compatibility', link: '/reference/compatibility' },
             { text: 'Performance', link: '/reference/performance' },
           ],
         },
@@ -78,3 +87,18 @@ export default defineConfig({
     footer: { message: 'Released under the MIT License.', copyright: 'Copyright © 2026 Nandor Dudas' },
   },
 })
+
+/** `llms.txt` (https://llmstxt.org): the sidebar's pages with their descriptions, for AI tools. */
+async function writeLlmsTxt({ outDir, site: { title, description, themeConfig } }: SiteConfig) {
+  const pages = await createContentLoader('*/*.md').load()
+  const sections = Object.values(themeConfig.sidebar as Record<string, DefaultTheme.SidebarItem[]>).flat()
+  const lines = sections.flatMap(({ text, items = [] }) => [
+    `\n## ${text}\n`,
+    ...items.map(item => {
+      const about = pages.find(page => page.url === item.link)?.frontmatter.description
+      if (!about) throw new Error(`llms.txt: ${item.link} has no description`)
+      return `- [${item.text}](${site}${item.link}): ${about}`
+    }),
+  ])
+  writeFileSync(join(outDir, 'llms.txt'), `# ${title}\n\n> ${description}\n${lines.join('\n')}\n`)
+}

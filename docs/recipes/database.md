@@ -1,3 +1,7 @@
+---
+description: 'A small PDO layer with typed rows, constraint violations as errors, nested transactions and a cache.'
+---
+
 # Database layer
 
 A small PDO layer with a typed API: the signatures say which failures to expect. A missing row is `RowNotFound`, a duplicate key is `ConstraintViolation`, and a transaction commits only an `Ok`. A broken query or a lost connection still throws.

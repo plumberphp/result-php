@@ -1,3 +1,7 @@
+---
+description: 'Wrap throwing code, roll back transactions on an Err, combine results, and send them as JSON.'
+---
+
 # Interop: exceptions, JSON, collections
 
 ## Throwing code: `try_catch`
@@ -50,6 +54,28 @@ use function Plumber\Result\partition;
 [$values, $errors] = partition(['a' => ok(1), 'b' => err('x'), 'c' => err('y')]);
 // $values: ['a' => 1], $errors: ['b' => 'x', 'c' => 'y']
 ```
+
+## Transactions: `rollback_on_err`
+
+`DB::transaction()` and its relatives roll back when the callback throws. A returned `Err` isn't a throw, so they commit what was written before it. `rollback_on_err()` makes an `Err` roll back too, and hands you that `Err`:
+
+```php
+use function Plumber\Result\rollback_on_err;
+
+// Laravel
+$result = rollback_on_err(
+    fn ($run) => DB::transaction($run, attempts: 3),
+    fn () => transfer($from, $to),
+);
+
+// Doctrine DBAL: the connection reaches the body
+$result = rollback_on_err(
+    fn ($run) => $connection->transactional($run),
+    fn (Connection $connection) => transfer($connection, $from, $to),
+);
+```
+
+An exception still rolls back and propagates. Doctrine's `EntityManager::wrapInTransaction()` works as well, but it **closes the entity manager** on every `Err`. The [reference](../reference/api.md#rollback-on-err) covers this, nesting, retries and helpers that hide exceptions. If you use PDO directly, the [transaction recipe](../recipes/transaction.md) needs no helper.
 
 ## Arrays, JSON, queues, caches
 

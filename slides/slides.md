@@ -350,4 +350,4 @@ class: text-center
 
 # <span class="gradient-title">composer require plumberphp/result-php</span>
 
-[Documentation](https://result-php.plumberphp.dev/) · [GitHub](https://github.com/plumberphp/result-php) · [result-ts](https://nandordudas.github.io/result-ts/)
+[Documentation](https://result-php.plumberphp.dev/) · [GitHub](https://github.com/plumberphp/result-php) · [result-ts](https://result-ts.dev/)

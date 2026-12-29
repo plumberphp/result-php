@@ -1,3 +1,7 @@
+---
+description: 'Do-notation with gen() and bind(): several dependent steps that stop at the first Err, with cleanup.'
+---
+
 # Generators: `gen()` and `bind()`
 
 A chain of `andThen` calls gets hard to read once later steps need earlier values. `gen()` lets you write the steps one after another:

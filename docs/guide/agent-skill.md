@@ -1,3 +1,7 @@
+---
+description: 'The agent skill that teaches coding agents to use result-php, and how to install it.'
+---
+
 # AI agent skill
 
 The repository ships an [agent skill](https://agentskills.io) that teaches coding agents (Claude Code, Cursor, Codex, OpenCode, GitHub Copilot) to apply result-php the way this guide does: expected failures vs. defects, enum and class errors, `gen()` with cleanup, boundaries, migration from `try` / `catch`, and a review checklist.

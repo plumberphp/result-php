@@ -1,3 +1,7 @@
+---
+description: 'Which failures belong in the return type, which should keep throwing, and what a Result costs.'
+---
+
 # Why Result
 
 A `@throws` tag is not checked, and an exception doesn't appear in the return type. A caller learns about it in production. A `Result<T, E>` puts the failure in the signature, so the analyzer makes every caller deal with it.

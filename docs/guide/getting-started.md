@@ -1,3 +1,7 @@
+---
+description: 'Install result-php, write a function that can fail, and handle both outcomes.'
+---
+
 # Getting started
 
 ```sh

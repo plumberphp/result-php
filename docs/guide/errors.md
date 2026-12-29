@@ -1,3 +1,7 @@
+---
+description: 'Enum cases and small readonly classes as errors, and how to handle them with catch() and match.'
+---
+
 # Errors: enums and classes
 
 result-ts uses tagged objects (`{ type: 'NotFound' }`). In PHP the tag is the type itself.

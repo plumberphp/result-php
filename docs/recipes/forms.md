@@ -1,3 +1,7 @@
+---
+description: 'Collect every invalid field with partition() and turn a Result into a controller response.'
+---
+
 # Form validation & controllers
 
 A layered signup flow: **validation → service → HTTP controller**. Each layer adds its own failure modes, and the controller maps every one of them to a status code.

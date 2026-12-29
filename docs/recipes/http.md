@@ -1,3 +1,7 @@
+---
+description: 'An HTTP client whose failure modes are types, with a retry that repeats only transient errors.'
+---
+
 # HTTP client
 
 A client where every failure mode is an error class in the signature: network, timeout, HTTP status, invalid JSON and decoding. A generic `with_retry()` retries only what is transient.

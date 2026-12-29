@@ -1,3 +1,7 @@
+---
+description: 'Refused state transitions as errors, with the reasons to show the user.'
+---
+
 # State machine
 
 A document workflow run by [nandordudas/state-machine](https://github.com/nandordudas/statemachine), behind a `Result`. When the machine refuses an event, the caller gets an `Err` with the reasons to show the user.

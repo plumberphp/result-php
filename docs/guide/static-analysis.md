@@ -1,3 +1,7 @@
+---
+description: 'What PHPStan and Mago understand about Result, and the settings that help.'
+---
+
 # Static analysis: PHPStan and Mago
 
 The library is written for both analyzers and checked with both: PHPStan at `level: max` with the strict options, and Mago's linter and analyzer.

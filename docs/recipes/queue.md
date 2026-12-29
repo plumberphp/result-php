@@ -1,3 +1,7 @@
+---
+description: 'Send results between processes as JSON, and validate them on arrival.'
+---
+
 # Queues and worker processes
 
 Results across a process boundary. A worker process answers each job with a `Result` serialized as JSON. The consumer checks the shape, rebuilds the `Result` and validates the payload, because anything arriving over a pipe or a queue is untrusted.

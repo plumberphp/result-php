@@ -1,4 +1,5 @@
 ---
+description: 'Typed Result for PHP 8.5: expected failures as values, checked by PHPStan and Mago. Defects keep throwing.'
 layout: home
 
 hero:
@@ -29,7 +30,7 @@ features:
   - title: "#[\\NoDiscard]"
     details: Every transformation is marked, so a discarded $result->map(…) is a runtime warning and a static error. Cast to (void) when you mean it.
   - title: Defects keep throwing
-    details: try_catch() catches \Exception only. UnwrapError and GeneratorError are \Error subclasses, and nothing in the library catches them.
+    details: try_catch() catches \Exception only. UnwrapError and GeneratorError are \Error subclasses, and nothing in the library swallows them.
   - title: Checked to the end
     details: PHPStan level max and Mago, compile-time type tests, 100% coverage, 100% mutation score, property-tested functor and monad laws.
 ---

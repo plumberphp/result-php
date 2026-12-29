@@ -1,3 +1,7 @@
+---
+description: 'What a Result costs next to an exception, measured with PHPBench.'
+---
+
 # Performance
 
 Measured with `composer bench` ([PHPBench](https://github.com/phpbench/phpbench), `bench/`): PHP 8.5.13, OPcache on, JIT off (PHP's default), Apple M5. Each number is the mode of 10 iterations (relative standard deviation under 3.5%), divided by the operations one revolution runs (100 failures, 100 requests, …), so every figure is per operation. `phpbench.json` turns pcov and Xdebug off, because an active coverage driver roughly doubles every figure. Absolute numbers vary by machine. The ratios are what matter.
@@ -12,7 +16,7 @@ PHP captures the backtrace when an exception is **constructed**, and it captures
 | `return err(Enum::Case)`      | 0.07 µs | 0.07 µs  | 0.08 µs  |
 | **`err()` is faster by**      | **3.7×**| **16×**  | **28×**  |
 
-At shallow depth PHP exceptions are cheap (in V8, [result-ts](https://nandordudas.github.io/result-ts/reference/performance) measures ~40× even there), but their cost grows linearly with the stack. An `Err`'s does not.
+At shallow depth PHP exceptions are cheap (in V8, [result-ts](https://result-ts.dev/reference/performance) measures ~40× even there), but their cost grows linearly with the stack. An `Err`'s does not.
 
 The same goes for the error payload. An exception builds its trace even if it is never thrown:
 
