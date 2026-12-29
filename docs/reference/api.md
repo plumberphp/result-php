@@ -54,8 +54,8 @@ Everything the library throws implements the marker interface `ResultException` 
 | `partition(iterable<K, Result<T, E>> $results): array{array<K, T>, array<K, E>}` | `[$values, $errors]`, both under the original keys. Reads every result, unlike `all()`. Accepts generators; one that repeats a key keeps the last value or error for it. |
 | `assert_ok(Result<T, E> $r, string $message = 'Expected Ok, got Err'): void` | Throws `UnwrapError` unless `Ok`. Afterwards `$r` is `Ok<T>`. |
 | `assert_err(Result<T, E> $r, string $message = 'Expected Err, got Ok'): void` | Throws `UnwrapError` unless `Err`. Afterwards `$r` is `Err<E>`. |
-| `is_result_array(mixed $value): bool` | Shape check: `['ok' => true, 'value' => …]` or `['ok' => false, 'error' => …]`. |
-| `from_array(array{ok: true, value: T}\|array{ok: false, error: E} $array): Result<T, E>` | Rebuilds a result from `toArray()` or decoded JSON. Throws `Exception\InvalidArgumentException` on a malformed shape. |
+| `is_result_array(mixed $value): bool` | Shape check: `['ok' => true, 'value' => …]` or `['ok' => false, 'error' => …]`. A lone `['ok' => true]` or `['ok' => false]` passes too: result-ts writes that for an undefined payload. Afterwards `value` / `error` is an optional key for the analyzers. |
+| `from_array(array{ok: true, value?: T}\|array{ok: false, error?: E} $array): Result<T, E>` | Rebuilds a result from `toArray()` or decoded JSON. The missing payload of a lone `ok` is read as `null`, and an array whose payload may be missing gives `Result<T\|null, E\|null>`. Throws `Exception\InvalidArgumentException` on a malformed shape. |
 
 `ok`, `err`, `try_catch`, `gen`, `all`, `partition`, `is_result_array` and `from_array` are `#[\NoDiscard]`.
 

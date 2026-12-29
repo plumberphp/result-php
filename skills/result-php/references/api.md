@@ -34,8 +34,8 @@ Immutable. A method that passes a result through returns the same instance (`$th
 | `partition(iterable<K, Result<T, E>> $results): array{array<K, T>, array<K, E>}` | `[$values, $errors]`, both under the original keys. Reads every result, unlike `all()`. Accepts generators; a repeated key keeps the last entry. |
 | `assert_ok(Result<T, E> $r, string $message = 'Expected Ok, got Err'): void` | Throws `UnwrapError` unless `Ok`. Afterwards `$r` is `Ok<T>`. |
 | `assert_err(Result<T, E> $r, string $message = 'Expected Err, got Ok'): void` | Throws `UnwrapError` unless `Err`. Afterwards `$r` is `Err<E>`. |
-| `is_result_array(mixed $value): bool` | Shape check: `['ok' => true, 'value' => …]` or `['ok' => false, 'error' => …]`. |
-| `from_array(array{ok: true, value: T}\|array{ok: false, error: E} $array): Result<T, E>` | Rebuilds a result from `toArray()` or decoded JSON. Malformed shape → `Exception\InvalidArgumentException`. Payload types are not checked. |
+| `is_result_array(mixed $value): bool` | Shape check: `['ok' => true, 'value' => …]` or `['ok' => false, 'error' => …]`. A lone `['ok' => …]` (result-ts drops an undefined payload) passes too, so `value` / `error` is an optional key afterwards: read it through `from_array()`. |
+| `from_array(array{ok: true, value?: T}\|array{ok: false, error?: E} $array): Result<T, E>` | Rebuilds a result from `toArray()` or decoded JSON. A missing payload is read as `null` (`Result<T\|null, E\|null>` when it may be missing). Malformed shape → `Exception\InvalidArgumentException`. Payload types are not checked. |
 
 `ok`, `err`, `try_catch`, `gen`, `all`, `partition`, `is_result_array`, `from_array` are `#[\NoDiscard]`.
 

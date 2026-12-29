@@ -76,7 +76,7 @@ Done when: every expected failure is a type in `@return`, no `throw` remains on 
 
 ## Boundaries
 
-- **JSON, queues, caches, worker processes**: `json_encode($r)` or `$r->toArray()` give `{"ok":true,"value":…}` / `{"ok":false,"error":…}`. On receipt: `is_result_array($data)`, then `from_array($data)`. `from_array` checks the shape, not the payload's types: validate the value and error from untrusted senders. A `Throwable` error encodes as `{}` and a pure enum fails: `mapErr()` it first.
+- **JSON, queues, caches, worker processes**: `json_encode($r)` or `$r->toArray()` give `{"ok":true,"value":…}` / `{"ok":false,"error":…}`. On receipt: `is_result_array($data)`, then `from_array($data)`. A lone `{"ok":true}` or `{"ok":false}` (how result-ts writes an undefined payload) is accepted and its payload is `null`, so don't read `$data['value']` directly. `from_array` checks the shape, not the payload's types: validate the value and error from untrusted senders. A `Throwable` error encodes as `{}` and a pure enum fails: `mapErr()` it first.
 - **Pure enums can't be JSON-encoded.** Use a backed enum, or `mapErr(fn (ConfigError $e) => $e->name)` first.
 - **Never send an internal error to a client.** `mapErr` it to a public shape first and log the original server-side.
 - **HTTP controllers**: `$r->match(ok: … 200/201 …, err: fn ($e) => match (true) { … })` turns each error type into a status code.

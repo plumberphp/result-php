@@ -207,7 +207,11 @@ function assert_err(Result $result, string $message = 'Expected Err, got Ok'): v
  * Shape check for untrusted input (`json_decode($json, associative: true)`, a queue message):
  * `['ok' => true, 'value' => …]` or `['ok' => false, 'error' => …]`. The payload is not checked.
  *
- * @phpstan-assert-if-true array{ok: true, value: mixed}|array{ok: false, error: mixed} $value
+ * A lone `['ok' => true]` or `['ok' => false]` passes too: result-ts writes that for an undefined
+ * payload, because `JSON.stringify()` drops it. With any other key present, a missing payload is
+ * a malformed shape.
+ *
+ * @phpstan-assert-if-true array{ok: true, value?: mixed}|array{ok: false, error?: mixed} $value
  */
 #[NoDiscard]
 function is_result_array(mixed $value): bool
@@ -216,19 +220,20 @@ function is_result_array(mixed $value): bool
         return false;
     }
 
-    return array_key_exists($value['ok'] ? 'value' : 'error', $value);
+    return count($value) === 1 || array_key_exists($value['ok'] ? 'value' : 'error', $value);
 }
 
 /**
  * Rebuild a `Result` from `toArray()` / decoded JSON. The shape is validated; the payload types
- * are the caller's claim, so validate them if the data is untrusted.
+ * are the caller's claim, so validate them if the data is untrusted. The missing payload of a lone
+ * `['ok' => true]` or `['ok' => false]` is read as `null`.
  *
  * @template T = never
  * @template E = never
  *
- * @param array{ok: true, value: T}|array{ok: false, error: E} $array
+ * @param array{ok: true, value?: T}|array{ok: false, error?: E} $array
  *
- * @return Result<T, E>
+ * @return ($array is array{ok: true, value: mixed}|array{ok: false, error: mixed} ? Result<T, E> : Result<T|null, E|null>)
  *
  * @throws InvalidArgumentException if the shape is wrong.
  */
@@ -241,5 +246,5 @@ function from_array(array $array): Result
         );
     }
 
-    return $array['ok'] ? new Ok($array['value']) : new Err($array['error']);
+    return $array['ok'] ? new Ok($array['value'] ?? null) : new Err($array['error'] ?? null);
 }

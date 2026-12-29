@@ -83,6 +83,8 @@ final class FunctionsTest extends TestCase
         yield 'ok is not a bool' => [['ok' => 1, 'value' => 1], false];
         yield 'no ok key' => [['value' => 1], false];
         yield 'not an array' => ['{"ok":true}', false];
+        yield 'lone ok: true' => [['ok' => true], true];
+        yield 'lone ok: false' => [['ok' => false], true];
     }
 
     #[DataProvider('arrayShapes')]
@@ -112,6 +114,42 @@ final class FunctionsTest extends TestCase
         }
     }
 
+    /**
+     * The samples result-ts must agree with: `payload` is absent where JavaScript reads `undefined`.
+     *
+     * @return iterable<string, array{string, bool, mixed}>
+     */
+    public static function jsonSamples(): iterable
+    {
+        /** @var list<array{name: string, json: string, accepted: bool, payload?: mixed}> $samples */
+        $samples = json_decode(
+            (string) file_get_contents(__DIR__ . '/Fixtures/result-json.json'),
+            associative: true,
+            flags: JSON_THROW_ON_ERROR,
+        );
+        foreach ($samples as $sample) {
+            yield $sample['name'] => [$sample['json'], $sample['accepted'], $sample['payload'] ?? null];
+        }
+    }
+
+    #[DataProvider('jsonSamples')]
+    public function testReadsTheJsonThatResultTsWrites(string $json, bool $accepted, mixed $payload): void
+    {
+        // @mago-expect analysis:mixed-assignment
+        $data = json_decode($json, associative: true, flags: JSON_THROW_ON_ERROR);
+        static::assertSame($accepted, is_result_array($data));
+
+        if (is_result_array($data)) {
+            static::assertSameResult($data['ok'] ? new Ok($payload) : new Err($payload), from_array($data));
+        }
+    }
+
+    public function testAMissingPayloadIsWrittenBackAsNull(): void
+    {
+        static::assertSame('{"ok":true,"value":null}', json_encode(from_array(['ok' => true])));
+        static::assertSame('{"ok":false,"error":null}', json_encode(from_array(['ok' => false])));
+    }
+
     public function testFromArrayRejectsAMalformedShapeWithAnException(): void
     {
         $e = try_catch(static fn(): Result => from_array(self::untrusted()))->unwrapErr();
@@ -122,14 +160,14 @@ final class FunctionsTest extends TestCase
     }
 
     /**
-     * Untrusted data that lies about its shape: the type says Ok, the array has no value.
+     * Untrusted data that lies about its shape: the type says Ok, the array has a misspelled key.
      *
      * @return array{ok: true, value: int}
      */
     private static function untrusted(): array
     {
         /** @var array{ok: true, value: int} */
-        return json_decode('{"ok": true}', associative: true, flags: JSON_THROW_ON_ERROR);
+        return json_decode('{"ok": true, "vlaue": 1}', associative: true, flags: JSON_THROW_ON_ERROR);
     }
 
     public function testResultInterfaceIsImplementedByBoth(): void

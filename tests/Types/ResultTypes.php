@@ -21,6 +21,7 @@ use function Plumber\Result\assert_ok;
 use function Plumber\Result\err;
 use function Plumber\Result\from_array;
 use function Plumber\Result\gen;
+use function Plumber\Result\is_result_array;
 use function Plumber\Result\ok;
 use function Plumber\Result\partition;
 use function Plumber\Result\try_catch;
@@ -249,4 +250,27 @@ function arrays(): void
     $array = ok(1)->toArray();
     assertType('array{ok: true, value: int}', $array);
     assertType('Plumber\Result\Result<int, never>', from_array($array));
+
+    // Both payloads are known to exist: no null is added.
+    assertType(
+        'Plumber\Result\Result<int, Plumber\Result\Tests\Fixtures\NotFound>',
+        from_array(find_user_id('ada')->toArray()),
+    );
+}
+
+function untrusted_arrays(mixed $data): void
+{
+    if (is_result_array($data)) {
+        // The payload may be missing (result-ts writes {"ok":true} for an undefined value).
+        assertType('array{ok: false, error?: mixed}|array{ok: true, value?: mixed}', $data);
+        assertType('Plumber\Result\Result<mixed, mixed>', from_array($data));
+    }
+}
+
+/**
+ * @param array{ok: true, value?: int}|array{ok: false, error?: string} $array
+ */
+function possibly_missing_payload(array $array): void
+{
+    assertType('Plumber\Result\Result<int|null, string|null>', from_array($array));
 }

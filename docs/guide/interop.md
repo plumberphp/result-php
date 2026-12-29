@@ -74,4 +74,6 @@ if (is_result_array($data)) {        // shape check: ['ok' => true, 'value' => â
 
 `from_array` validates the shape and throws `Plumber\Result\Exception\InvalidArgumentException` if it's wrong. That's an `\Exception`, so `try_catch(fn () => from_array($data))` turns it into an `Err`. `try_catch()` doesn't flatten, so that gives a `Result<Result<T, E>, Exception>`: flatten it with `->andThen(fn (Result $r): Result => $r)`. It doesn't check the payload's types. If the data is untrusted, validate it (for example with `andThen`).
 
+JSON from [result-ts](https://result-ts.dev/) is accepted too. `JSON.stringify` drops an undefined payload, so `ok()` arrives as `{"ok":true}` and `err(undefined)` as `{"ok":false}`: `from_array` reads the missing payload as `null`. If any other key is present, a missing payload is malformed (`{"ok":true,"vlaue":1}`). That's why `value` and `error` are optional keys after `is_result_array($data)`: let `from_array` read them, or write `$data['value'] ?? null`.
+
 Enum errors serialize as their value only when they are backed enums. Pure enums can't be JSON-encoded, so map the error first: `->mapErr(fn (ConfigError $e) => $e->name)`. The same goes for a `Throwable` error, which encodes as `{}`: `->mapErr(fn (Throwable $e) => $e->getMessage())`.
