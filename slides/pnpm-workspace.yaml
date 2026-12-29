@@ -1,0 +1,4 @@
+# monaco-editor pins dompurify 3.4.17 exactly, which has known vulnerabilities (GHSA-hrxw-jjj6-2g2j,
+# GHSA-qm7q-q8h9-jg8q). Drop this once monaco-editor depends on 3.5.0 or later.
+overrides:
+  dompurify: ^3.5.0
