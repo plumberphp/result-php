@@ -1,0 +1,3 @@
+#!/bin/sh
+# Everything CI runs except mutation testing. Needs pcov or Xdebug.
+composer check

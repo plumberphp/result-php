@@ -1,6 +1,8 @@
 * text=auto eol=lf
 
 # Keep the Composer dist archive to the library itself.
+/.claude            export-ignore
+/.githooks          export-ignore
 /.github            export-ignore
 /bench              export-ignore
 /docs               export-ignore
@@ -15,6 +17,7 @@
 /CONTRIBUTING.md    export-ignore
 /infection.json5    export-ignore
 /mago.toml          export-ignore
+/mise.toml          export-ignore
 /phpbench.json      export-ignore
 /phpstan.neon.dist  export-ignore
 /phpunit.xml.dist   export-ignore

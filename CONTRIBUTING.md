@@ -30,6 +30,14 @@ cd slides && pnpm install && pnpm dev    # Slidev deck
 | [PHPUnit](https://phpunit.de) 13 | runtime tests, examples, functor and monad laws (seeded; `RESULT_LAWS_SEED` replays a run) |
 | [Infection](https://infection.github.io) | mutation testing |
 
+## Git hooks
+
+```sh
+git config core.hooksPath .githooks
+```
+
+This turns on the hooks in `.githooks/`: the format check and the linter before a commit, `composer check` before a push. `--no-verify` skips them once. They aren't part of the Composer package.
+
 ## Docs site
 
 ```sh
@@ -38,8 +46,8 @@ cd docs && pnpm install && pnpm dev   # VitePress; code blocks are imported from
 
 ## Releases
 
-- `ci.yml`: `composer check` on Ubuntu and Windows, plus mutation testing, for every push to `main` and every pull request.
-- `release.yml`: runs when a `v*` tag is pushed. It runs `composer check` again and creates the GitHub release with generated notes.
+- `ci.yml`: `composer check` on Ubuntu (PHP 8.5 and 8.6) and Windows, mutation testing, an install of the Composer archive, and the workflow linters, for every push to `main` and every pull request.
+- `release.yml`: runs when a `v*` tag is pushed. It runs `composer check` and `composer mutation` again and creates the GitHub release with generated notes.
 - Packagist reads tags directly from GitHub (via the Packagist GitHub app or webhook), so there's no publish step and no token in CI.
 
 ```sh
@@ -51,4 +59,4 @@ git push origin v1.0.0
 
 - `composer check` and `composer mutation` pass.
 - Conventional commit messages (`feat:`, `fix:`, `docs:` …). Release notes are generated from them.
-- API changes update `docs/reference/api.md`, the guide pages, the agent skill (`skills/result-php`) and, where it applies, an example in `examples/`.
+- API changes update `docs/reference/api.md`, `docs/reference/releases.md`, the guide pages, the agent skill (`skills/result-php`) and, where it applies, an example in `examples/`.
