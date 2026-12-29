@@ -247,7 +247,7 @@ foreach ([1, 2, 3, 4] as $id) {
             ok: static fn(User $user): string => "  ok: {$user->name}",
             err: static fn(NetworkError|Timeout|HttpStatus|InvalidJson|DecodeError $e): string => match (true) {
                 $e instanceof HttpStatus => "  failed: HTTP {$e->status}",
-                $e instanceof InvalidJson => "  failed: invalid JSON ({$e->message})",
+                $e instanceof InvalidJson => '  failed: invalid JSON',
                 $e instanceof DecodeError => "  failed: {$e->path} must be {$e->expected}",
                 default => '  failed: ' . $e::class,
             },

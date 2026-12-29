@@ -60,7 +60,7 @@ final class ExamplesTest extends TestCase
               failed: HTTP 404
             user 3
               GET https://api.test/users/3 → 200
-              failed: invalid JSON (Syntax error)
+              failed: invalid JSON
             user 4
               GET https://api.test/users/4 → 200
               failed: $.id must be int
