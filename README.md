@@ -24,7 +24,7 @@ Expected failures travel as typed `Err` values; defects keep throwing. Diagram s
 - `gen()` provides do-notation: `$x = yield from $result->bind();` returns the value, or exits early with the `Err` like Rust's `?`. On early exit the generator is destroyed first, so its `finally` blocks run.
 - Typed errors use what PHP already has: an enum case (`ConfigError::BadPort`) or an error class (`NotFound`). `catch()` handles one of them like a `catch` clause; native `match` handles the rest.
 - Transformations carry `#[\NoDiscard]`: discarding `$result->map(…)` is a runtime warning and a static error. Use `(void)` when you mean it.
-- Expected failures become `Err`. Defects keep throwing: `try_catch()` catches only `\Exception`, never `\Error`, and nothing else catches at all.
+- Expected failures become `Err`. Defects keep throwing: `try_catch()` catches only `\Exception`, never `\Error`, and nothing else swallows an exception.
 - `Ok` and `Err` narrow the interface's return types: `never` where a method only throws, `static` where it returns itself. A known variant keeps its precise type.
 - Generics for PHPStan (level max) and Mago, checked by compile-time type tests. Coverage is 100% and the MSI is 100%. The functor and monad laws are property-tested.
 - There are no runtime dependencies.
@@ -113,8 +113,9 @@ Both examples run in CI: [`examples/`](./examples) (`php examples/transfer.php`)
 | Side effects | `inspect`, `inspectErr` |
 | Handle | `match(ok:, err:)`, `unwrapOr`, `unwrapOrElse`, `unwrap`, `expect`, `unwrapErr` |
 | Combine | `gen($generator)`, `all($results)`, `partition($results)` |
+| Transactions | `rollback_on_err($run, $body)`: an `Err` rolls back `DB::transaction()` and similar helpers |
 | Serialize | `toArray()`, `json_encode($result)`: `{"ok":true,"value":…}` / `{"ok":false,"error":…}` |
-| Throws | `Exception\UnwrapError`, `Exception\GeneratorError` (`\Error`: defects), `Exception\InvalidArgumentException`; all implement `Exception\ResultException` |
+| Throws | `Exception\UnwrapError`, `Exception\GeneratorError`, `Exception\TransactionError` (`\Error`: defects), `Exception\InvalidArgumentException`; all implement `Exception\ResultException` |
 
 Everything lives in the `Plumber\Result` namespace. The helpers are namespaced functions (`use function Plumber\Result\ok;`). Full reference: [`docs/reference/api.md`](https://result-php.plumberphp.dev/reference/api).
 

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-`plumberphp/result-php` is a typed `Result<T, E>` library for PHP 8.5, the counterpart of [result-ts](https://github.com/nandordudas/result-ts). The library is `src/`: `Result.php` (the interface), `Ok.php`, `Err.php`, `functions.php`, and `Exception/` (everything the library throws, behind the `ResultException` marker interface). Everything else is tests, examples, benchmarks (`bench/`), tooling or docs. The public API is listed in `docs/reference/api.md` and the design rules are in `docs/guide/`.
+`plumberphp/result-php` is a typed `Result<T, E>` library for PHP 8.5, the counterpart of [result-ts](https://github.com/nandordudas/result-ts). The library is `src/`: `Result.php` (the interface), `Ok.php`, `Err.php`, `functions.php`, `Exception/` (everything the library throws, behind the `ResultException` marker interface), and `Internal/` (not public API). Everything else is tests, examples, benchmarks (`bench/`), tooling or docs. The public API is listed in `docs/reference/api.md` and the design rules are in `docs/guide/`.
 
 ## Done means
 
@@ -18,12 +18,15 @@
 - runtime tests (`tests/*Test.php`)
 - compile-time tests (`tests/Types/ResultTypes.php`: `assertType()` calls that only PHPStan checks)
 - a law in `tests/LawsTest.php` for a new combinator
+- `@since X.Y` on every new public function, class and method, and the same version in `docs/reference/api.md` (`tests/ApiReferenceTest.php` compares them), plus an entry in `docs/reference/releases.md`
 
 Run `composer fmt` before checking.
 
+A new top-level file or folder needs an `export-ignore` line in `.gitattributes`, unless users should get it: `scripts/package-check.sh` (a CI job) installs the Composer archive of a commit into an empty project and fails on unexpected top-level files.
+
 ## Library invariants
 
-- **Expected failure → `Err`, defect → `throw`.** `try_catch()` catches `\Exception` only. `gen()`, `all()` and the methods catch nothing. Defects the library throws (`UnwrapError`, `GeneratorError`) extend `\Error` so `try_catch()` never swallows them. Only untrusted-input failures (`Exception\InvalidArgumentException`) are `\Exception`s. Keep it that way, and make every new throwable implement `Exception\ResultException`.
+- **Expected failure → `Err`, defect → `throw`.** `try_catch()` catches `\Exception` only. `gen()`, `all()` and the methods catch nothing. `rollback_on_err()` keeps only its own `RollbackSignal`; it notes any other throwable and rethrows it. Defects the library throws (`UnwrapError`, `GeneratorError`, `TransactionError`) extend `\Error` so `try_catch()` never swallows them. Only untrusted-input failures (`Exception\InvalidArgumentException`) are `\Exception`s, with one exception: `RollbackSignal`, because transaction helpers that `catch (\Exception)` must roll back on it. Keep it that way, and make every new throwable implement `Exception\ResultException`.
 - **`Ok` and `Err` implement every `Result` method and narrow its return type** where the variant knows more: `never` for a method that can only throw, `static` (with `#[NoDiscard]` kept) for one that returns itself, and `Ok<U>` / `Err<F>` for one that builds the same variant. That's what lets a method be called on an unnarrowed `Result` while a narrowed one keeps its precise type (`tests/Types/ResultTypes.php` checks both). Change the interface and both classes together. The interface is sealed (`@phpstan-sealed Ok|Err`, `@psalm-inheritors Ok|Err`). Don't add an implementation.
 - **Immutable**: `final readonly` classes. A method that passes a result through returns `$this`, not a copy (the tests check `assertSame`).
 - **`#[\NoDiscard]`** on every method or function whose only effect is its return value. Discarding one on purpose needs `(void)`.
@@ -39,12 +42,14 @@ Run `composer fmt` before checking.
 - **Inline suppressions**: `// @mago-expect analysis:<code>` / `lint:<code>`, and `@phpstan-ignore <identifier> (reason)`. Every suppression states why. `reportUnmatchedIgnoredErrors` is on.
 - **PHPUnit 13**: `expectExceptionMessageIs()` (exact) instead of the deprecated `expectExceptionMessage()`. `TestCase::result()` is final. Use `static::assert*`.
 - **Coverage attribution**: tests use `#[CoversClass]` / `#[CoversFunction]`. A test that exercises `Ok` or `Err` must list it, or its lines don't count.
+- **Infection doesn't mutate plain functions**, only class methods, so the 100% MSI says nothing about `src/functions.php`. Put real logic in a class (`Internal/TransactionBody.php`), or mutate the lines by hand.
 - `vendor/`, `build/`, `composer.lock` (a library doesn't commit it), `.phpunit.cache/` and `infection.log` are not committed.
 
 ## Docs site (`docs/`, VitePress → GitHub Pages)
 
 - A separate Node project: `docs/package.json` and `docs/pnpm-lock.yaml` (`cd docs && pnpm install && pnpm dev`). Nothing Node-related lives at the repository root, and `docs/` is `export-ignore`d from the Composer archive.
 - Code on the site is imported from `examples/*.php` with `<<< @/../examples/file.php#region` (`// #region name` … `// #endregion name` markers). `tests/ExamplesTest.php` runs every example and compares its output, so the docs can't drift. After editing an example, check its regions and the README, which quotes the examples literally.
+- Every page needs a `description` in its frontmatter: it feeds the search snippet and `llms.txt`, which `config.ts` builds from the sidebar. A build fails on a sidebar page without one.
 - In frontmatter (home page hero and features), write generics as `&lt;T, E&gt;`, or VitePress drops them as HTML.
 - Examples each have their own sub-namespace (`Plumber\Result\Examples\Http`, …): the analyzers see all of `examples/` at once, so class names would collide. A new example needs an entry in `tests/ExamplesTest.php` and, when it's a recipe, a page in `docs/recipes/` and the sidebar.
 - In examples and docs, narrow with `$r->isErr()` / `$r->isOk()`, not `instanceof`: PHPStan narrows `instanceof Ok` to `Ok<mixed>`, and Mago types an `Err`'s error as `T`. Use `gen()` only where it pays off (several dependent steps, cleanup on every exit); early returns and `andThen` read better in PHP for the rest.
@@ -74,4 +79,4 @@ Run `composer fmt` before checking.
 
 - Conventional commits (`feat:`, `fix:`, `docs:`, `build:`, `ci:`, `test:`, `refactor:`). The GitHub release notes are generated from them.
 - Release: tag `vX.Y.Z` on `main` and push the tag. `.github/workflows/release.yml` runs `composer check` and creates the GitHub release. Packagist updates through its GitHub webhook. There is no version field in `composer.json`, because the tag is the version.
-- Pin every third-party action to a full commit SHA with a version comment (Dependabot updates both). Run `actionlint` and `zizmor .github/workflows` after editing workflows.
+- Pin every third-party action to a full commit SHA with a version comment (Dependabot updates both). Run `actionlint` and `zizmor .github/workflows` after editing workflows; CI does too. `mise install` gets both, in the versions of `mise.toml`.

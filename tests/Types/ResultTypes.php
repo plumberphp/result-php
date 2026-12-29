@@ -7,12 +7,14 @@ declare(strict_types=1);
 
 namespace Plumber\Result\Tests\Types;
 
+use Closure;
 use Exception;
 use Generator;
 use JsonException;
 use Plumber\Result\Result;
 use Plumber\Result\Tests\Fixtures\Config;
 use Plumber\Result\Tests\Fixtures\ConfigError;
+use Plumber\Result\Tests\Fixtures\Database;
 use Plumber\Result\Tests\Fixtures\NotFound;
 
 use function PHPStan\Testing\assertType;
@@ -24,6 +26,7 @@ use function Plumber\Result\gen;
 use function Plumber\Result\is_result_array;
 use function Plumber\Result\ok;
 use function Plumber\Result\partition;
+use function Plumber\Result\rollback_on_err;
 use function Plumber\Result\try_catch;
 
 /**
@@ -273,4 +276,18 @@ function untrusted_arrays(mixed $data): void
 function possibly_missing_payload(array $array): void
 {
     assertType('Plumber\Result\Result<int|null, string|null>', from_array($array));
+}
+
+function transactions(Database $db): void
+{
+    $expected = 'Plumber\Result\Result<int, Plumber\Result\Tests\Fixtures\NotFound>';
+
+    // A body without parameters, and one that takes what the helper passes.
+    assertType($expected, rollback_on_err(
+        static fn(Closure $run): array => [$db->transaction($run)], // null, not void: it may be used
+        static fn(): Result => find_user_id('ada'),
+    ));
+    assertType($expected, rollback_on_err($db->transaction(...), static fn(Database $tx): Result => find_user_id(
+        $tx->inTransaction() ? 'ada' : '',
+    )));
 }

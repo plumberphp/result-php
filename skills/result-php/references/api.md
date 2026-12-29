@@ -32,12 +32,13 @@ Immutable. A method that passes a result through returns the same instance (`$th
 | `gen(callable(): Generator<int, Err<E>, mixed, Result<T, F>> $body): Result<T, E\|F>` | Runs the body; each `yield from $r->bind()` returns the value on `Ok` or stops `gen()` with that `Err`. The body returns a Result. Plain `yield` → `GeneratorError`. Exceptions propagate. |
 | `all(iterable<K, Result<T, E>> $results): Result<array<K, T>, E>` | `Ok` of all values with their keys (`Result<list<T>, E>` for a list), or the first `Err` (stops reading there). Accepts generators; a repeated key keeps the last value. |
 | `partition(iterable<K, Result<T, E>> $results): array{array<K, T>, array<K, E>}` | `[$values, $errors]`, both under the original keys. Reads every result, unlike `all()`. Accepts generators; a repeated key keeps the last entry. |
+| `rollback_on_err(callable(Closure): mixed $run, callable(A): Result<T, E> $body): Result<T, E>` | Runs `$body` in the transaction `$run` starts: `rollback_on_err(fn ($run) => DB::transaction($run), fn () => transfer(…))`. `Ok` commits, `Err` rolls back and is returned as the same instance; other exceptions propagate. The helper must throw when a commit fails, and must not wrap exceptions. Since 2.2. |
 | `assert_ok(Result<T, E> $r, string $message = 'Expected Ok, got Err'): void` | Throws `UnwrapError` unless `Ok`. Afterwards `$r` is `Ok<T>`. |
 | `assert_err(Result<T, E> $r, string $message = 'Expected Err, got Ok'): void` | Throws `UnwrapError` unless `Err`. Afterwards `$r` is `Err<E>`. |
 | `is_result_array(mixed $value): bool` | Shape check: `['ok' => true, 'value' => …]` or `['ok' => false, 'error' => …]`. A lone `['ok' => …]` (result-ts drops an undefined payload) passes too, so `value` / `error` is an optional key afterwards: read it through `from_array()`. |
 | `from_array(array{ok: true, value?: T}\|array{ok: false, error?: E} $array): Result<T, E>` | Rebuilds a result from `toArray()` or decoded JSON. A missing payload is read as `null` (`Result<T\|null, E\|null>` when it may be missing). Malformed shape → `Exception\InvalidArgumentException`. Payload types are not checked. |
 
-`ok`, `err`, `try_catch`, `gen`, `all`, `partition`, `is_result_array`, `from_array` are `#[\NoDiscard]`.
+`ok`, `err`, `try_catch`, `gen`, `all`, `partition`, `rollback_on_err`, `is_result_array`, `from_array` are `#[\NoDiscard]`.
 
 ## Methods of `Result<T, E>`
 
@@ -75,6 +76,8 @@ All implement the marker interface `ResultException`.
 | --- | --- | --- |
 | `UnwrapError` | `\Error` | `unwrap`, `expect`, `unwrapErr`, `assert_ok`, `assert_err`. `public readonly mixed $cause` is the unexpected error or value; `getPrevious()` returns it when it's a `Throwable`. The message never contains the payload; log `$cause`. |
 | `GeneratorError` | `\Error` | `gen()` when the body yields anything but an `Err` (use `yield from $r->bind()`), or a generator resumed after an `Err`. |
+| `TransactionError` | `\Error` | `rollback_on_err()` when the helper never calls its callback. |
+| `RollbackSignal` | `\Exception` | Internal to `rollback_on_err()`; may show up in the transaction helper's logs. Don't throw or catch it. |
 | `InvalidArgumentException` | `\InvalidArgumentException` | `from_array()` on a malformed shape. An `\Exception`, so `try_catch()` catches it. |
 
 ## Static analysis

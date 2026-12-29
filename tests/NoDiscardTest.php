@@ -45,6 +45,7 @@ final class NoDiscardTest extends TestCase
         'partition',
         'is_result_array',
         'from_array',
+        'rollback_on_err',
     ];
 
     public function testEveryPureMethodIsNoDiscard(): void

@@ -62,6 +62,8 @@ use function Plumber\Result\{all, err, gen, ok, try_catch};
 4. **Wrap throwing code once, at the edge**: `try_catch($f, $onThrow)`. Map known exceptions to error types and rethrow the rest: `static fn(Exception $e): Timeout => $e instanceof TimeoutException ? new Timeout($url) : throw $e`. Inside your own code, return `err(…)` directly.
 5. **Cleanup**: `try { … } finally { … }` inside the `gen()` body. On an `Err`, `gen()` destroys the generator and PHP runs the pending `finally` blocks before `gen()` returns.
 
+6. **Transactions**: `DB::transaction()`, Doctrine's `transactional()` and most helpers commit when the callback *returns* an `Err`. Wrap them: `rollback_on_err(fn ($run) => DB::transaction($run), fn () => transfer($from, $to))`. Doctrine's `wrapInTransaction()` also closes the entity manager on an `Err`; prefer the DBAL connection's `transactional()`.
+
 Done when: every expected failure is a type in `@return`, no `throw` remains on an expected path, no `try`/`catch` wraps code that already returns a Result, and `phpstan` / `mago analyze` pass.
 
 ## Handling a Result
@@ -91,6 +93,7 @@ Done when: every expected failure is a type in `@return`, no `throw` remains on 
 - [ ] Error handlers use `match` over the error types, not `if`/`else` chains or a `default` arm that hides a new type.
 - [ ] `gen()` closures have a `@return Generator<int, Err<E>, mixed, Result<T, F>>` docblock (Mago needs it); every yield is `yield from $r->bind()`; no `yield` inside `finally`.
 - [ ] No Result is discarded (`#[\NoDiscard]`); a deliberate discard is cast to `(void)`.
+- [ ] No transaction helper gets a callback that can return an `Err`, unless it goes through `rollback_on_err()`.
 - [ ] `unwrap` / `expect` / `assert_ok` appear only in tests or at proven invariants.
 - [ ] Errors sent to clients or encoded to JSON are mapped to a public, encodable shape.
 

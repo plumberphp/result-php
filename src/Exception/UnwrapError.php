@@ -13,9 +13,14 @@ use Throwable;
  * Reaching the wrong variant there is a defect, so this is an `\Error`, which `try_catch()` never
  * catches. The unexpected error or value is in `$cause` (and in `getPrevious()` when it is a
  * `Throwable`).
+ *
+ * @since 1.0
  */
 final class UnwrapError extends Error implements ResultException
 {
+    /**
+     * @since 1.0
+     */
     public function __construct(
         string $message,
         public readonly mixed $cause = null,

@@ -4,15 +4,20 @@ declare(strict_types=1);
 
 namespace Plumber\Result;
 
+use Closure;
 use Exception;
 use Generator;
 use NoDiscard;
 use Plumber\Result\Exception\GeneratorError;
 use Plumber\Result\Exception\InvalidArgumentException;
+use Plumber\Result\Exception\TransactionError;
 use Plumber\Result\Exception\UnwrapError;
+use Plumber\Result\Internal\TransactionBody;
 
 /**
  * Success.
+ *
+ * @since 1.0
  *
  * @template T
  *
@@ -28,6 +33,8 @@ function ok(mixed $value = null): Ok
 
 /**
  * Expected failure. Use an enum case or an error class as `$error` to match on it later.
+ *
+ * @since 1.0
  *
  * @template E
  *
@@ -47,6 +54,8 @@ function err(mixed $error): Err
  * Only `\Exception` is caught: an `\Error` (`TypeError`, `ValueError`, `UnwrapError`, …) is a
  * defect and propagates. Map the exceptions you expect in `$onThrow` and rethrow the rest:
  * `fn (Exception $e) => $e instanceof JsonException ? ConfigError::InvalidJson : throw $e`.
+ *
+ * @since 1.0
  *
  * @template T
  * @template E
@@ -76,6 +85,8 @@ function try_catch(callable $f, ?callable $onThrow = null): Result
  *
  * On early exit the generator is destroyed before `gen()` returns, so its `finally` blocks run
  * first (a `yield` inside such a `finally` makes PHP throw). Exceptions are not caught.
+ *
+ * @since 1.0
  *
  * @throws GeneratorError if the body yields anything but an `Err` (`yield from $result->bind()` is
  *         the intended form; a bare `yield $err` also stops the generator with that `Err`).
@@ -112,6 +123,8 @@ function gen(callable $body): Result
  * associative arrays stay associative arrays. A generator that repeats a key (two `yield from`
  * of lists) keeps only the last value for it. Every item must be a `Result`.
  *
+ * @since 1.0
+ *
  * @template K of array-key
  * @template T = never
  * @template E = never
@@ -140,6 +153,8 @@ function all(iterable $results): Result
  * `all()` it reads every result, so it suits a form that reports every invalid field. A generator
  * that repeats a key keeps only the last value or error for it.
  *
+ * @since 1.1
+ *
  * @template K of array-key
  * @template T = never
  * @template E = never
@@ -166,7 +181,39 @@ function partition(iterable $results): array
 }
 
 /**
+ * Let an `Err` roll a transaction back. Transaction helpers commit unless their callback throws, so
+ * a returned `Err` would keep the writes made before it. Here an `Ok` commits, and an `Err` rolls
+ * back and is returned as the same instance:
+ * `rollback_on_err(fn ($run) => DB::transaction($run), fn () => transfer($from, $to))`.
+ *
+ * `$run` starts the transaction with the callback it gets; what the helper passes to that callback
+ * reaches `$body`. Any other exception propagates unchanged, including one the helper throws in
+ * place of the internal `RollbackSignal`. If the helper retries, the last attempt counts. A helper
+ * must throw when its commit fails: one that only returns `false` looks like a success.
+ *
+ * @since 2.2
+ *
+ * @template A
+ * @template T
+ * @template E
+ *
+ * @param callable(Closure(A=): null): mixed $run
+ * @param callable(A): Result<T, E> $body
+ *
+ * @return Result<T, E>
+ *
+ * @throws TransactionError if `$run` returns without calling its callback.
+ */
+#[NoDiscard]
+function rollback_on_err(callable $run, callable $body): Result
+{
+    return new TransactionBody($body(...))->runWith($run);
+}
+
+/**
  * Throws `UnwrapError` (with the error as `$cause`) unless `$result` is `Ok`; afterwards it is narrowed.
+ *
+ * @since 1.0
  *
  * @template T
  * @template E
@@ -186,6 +233,8 @@ function assert_ok(Result $result, string $message = 'Expected Ok, got Err'): vo
 
 /**
  * Throws `UnwrapError` (with the value as `$cause`) unless `$result` is `Err`; afterwards it is narrowed.
+ *
+ * @since 1.0
  *
  * @template T
  * @template E
@@ -211,6 +260,8 @@ function assert_err(Result $result, string $message = 'Expected Err, got Ok'): v
  * payload, because `JSON.stringify()` drops it. With any other key present, a missing payload is
  * a malformed shape.
  *
+ * @since 1.0
+ *
  * @phpstan-assert-if-true array{ok: true, value?: mixed}|array{ok: false, error?: mixed} $value
  */
 #[NoDiscard]
@@ -227,6 +278,8 @@ function is_result_array(mixed $value): bool
  * Rebuild a `Result` from `toArray()` / decoded JSON. The shape is validated; the payload types
  * are the caller's claim, so validate them if the data is untrusted. The missing payload of a lone
  * `['ok' => true]` or `['ok' => false]` is read as `null`.
+ *
+ * @since 1.0
  *
  * @template T = never
  * @template E = never

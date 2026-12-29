@@ -16,6 +16,8 @@ use UnitEnum;
  *
  * The error is usually an enum case or a small readonly class; it does not have to be a `Throwable`.
  *
+ * @since 1.0
+ *
  * @template-covariant E
  *
  * @implements Result<never, E>
@@ -23,6 +25,8 @@ use UnitEnum;
 final readonly class Err implements Result
 {
     /**
+     * @since 1.0
+     *
      * @param E $error
      */
     public function __construct(
@@ -30,6 +34,8 @@ final readonly class Err implements Result
     ) {}
 
     /**
+     * @since 1.0
+     *
      * @return false
      */
     #[Override]
@@ -40,6 +46,8 @@ final readonly class Err implements Result
     }
 
     /**
+     * @since 1.0
+     *
      * @return true
      */
     #[Override]
@@ -49,6 +57,9 @@ final readonly class Err implements Result
         return true;
     }
 
+    /**
+     * @since 1.0
+     */
     #[Override]
     #[NoDiscard]
     public function map(callable $f): static
@@ -57,6 +68,8 @@ final readonly class Err implements Result
     }
 
     /**
+     * @since 1.0
+     *
      * @template F
      *
      * @param callable(E): F $f
@@ -70,6 +83,9 @@ final readonly class Err implements Result
         return new self($f($this->error));
     }
 
+    /**
+     * @since 1.0
+     */
     #[Override]
     #[NoDiscard]
     public function andThen(callable $f): static
@@ -77,6 +93,9 @@ final readonly class Err implements Result
         return $this;
     }
 
+    /**
+     * @since 1.1
+     */
     #[Override]
     #[NoDiscard]
     public function ensure(callable $predicate, callable $error): static
@@ -85,6 +104,8 @@ final readonly class Err implements Result
     }
 
     /**
+     * @since 1.0
+     *
      * @template U
      * @template F
      *
@@ -99,6 +120,9 @@ final readonly class Err implements Result
         return $f($this->error);
     }
 
+    /**
+     * @since 1.0
+     */
     #[Override]
     #[NoDiscard]
     public function catch(string|UnitEnum $type, callable $f): Result
@@ -116,6 +140,9 @@ final readonly class Err implements Result
         return $f($this->error);
     }
 
+    /**
+     * @since 1.0
+     */
     #[Override]
     public function inspect(callable $f): static
     {
@@ -123,6 +150,8 @@ final readonly class Err implements Result
     }
 
     /**
+     * @since 1.0
+     *
      * @param callable(E): mixed $f
      */
     #[Override]
@@ -134,6 +163,8 @@ final readonly class Err implements Result
     }
 
     /**
+     * @since 1.0
+     *
      * @template B
      *
      * @param callable(E): B $err
@@ -147,6 +178,8 @@ final readonly class Err implements Result
     }
 
     /**
+     * @since 1.0
+     *
      * @throws UnwrapError always: an `Err` has no value.
      */
     #[Override]
@@ -156,6 +189,8 @@ final readonly class Err implements Result
     }
 
     /**
+     * @since 1.0
+     *
      * @throws UnwrapError always, with `$message`.
      */
     #[Override]
@@ -165,6 +200,8 @@ final readonly class Err implements Result
     }
 
     /**
+     * @since 1.0
+     *
      * @return E
      */
     #[Override]
@@ -174,6 +211,8 @@ final readonly class Err implements Result
     }
 
     /**
+     * @since 1.0
+     *
      * @template U
      *
      * @param U $default
@@ -188,6 +227,8 @@ final readonly class Err implements Result
     }
 
     /**
+     * @since 1.0
+     *
      * @template U
      *
      * @param callable(E): U $f
@@ -203,6 +244,8 @@ final readonly class Err implements Result
     /**
      * Hands this `Err` to `gen()`, which stops and destroys the generator. Resuming it is a defect.
      *
+     * @since 1.0
+     *
      * @return Generator<int, Err<E>, mixed, never>
      */
     #[Override]
@@ -214,6 +257,8 @@ final readonly class Err implements Result
     }
 
     /**
+     * @since 1.0
+     *
      * @return array{ok: false, error: E}
      */
     #[Override]
@@ -224,6 +269,8 @@ final readonly class Err implements Result
     }
 
     /**
+     * @since 1.0
+     *
      * @return array{ok: false, error: E}
      */
     #[Override]

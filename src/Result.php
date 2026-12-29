@@ -15,12 +15,14 @@ use UnitEnum;
  * Either a success (`Ok<T>`) or an expected failure (`Err<E>`).
  *
  * - Expected failures (invalid input, not found, insufficient funds) → return an `Err`.
- * - Defects (bugs, broken invariants) → keep throwing. Nothing in this library catches them.
+ * - Defects (bugs, broken invariants) → keep throwing. Nothing in this library swallows them.
  *
  * `Ok` and `Err` are the only implementations. Both are immutable, and a method that passes a
  * result through unchanged returns the same instance. They narrow the return types declared
  * here (`never` where a method can only throw, `static` where it returns itself), so a narrowed
  * variant keeps its precise type.
+ *
+ * @since 1.0
  *
  * @template-covariant T
  * @template-covariant E
@@ -31,6 +33,8 @@ use UnitEnum;
 interface Result extends JsonSerializable
 {
     /**
+     * @since 1.0
+     *
      * @phpstan-assert-if-true Ok<T> $this
      * @phpstan-assert-if-false Err<E> $this
      */
@@ -38,6 +42,8 @@ interface Result extends JsonSerializable
     public function isOk(): bool;
 
     /**
+     * @since 1.0
+     *
      * @phpstan-assert-if-true Err<E> $this
      * @phpstan-assert-if-false Ok<T> $this
      */
@@ -46,6 +52,8 @@ interface Result extends JsonSerializable
 
     /**
      * Transform the value; an `Err` passes through.
+     *
+     * @since 1.0
      *
      * @template U
      *
@@ -59,6 +67,8 @@ interface Result extends JsonSerializable
     /**
      * Transform the error; an `Ok` passes through.
      *
+     * @since 1.0
+     *
      * @template F
      *
      * @param callable(E): F $f
@@ -70,6 +80,8 @@ interface Result extends JsonSerializable
 
     /**
      * Chain a step that can fail too; an `Err` skips it.
+     *
+     * @since 1.0
      *
      * @template U
      * @template F
@@ -85,6 +97,8 @@ interface Result extends JsonSerializable
      * Keep the value only if it passes a check: `Err($error($value))` when `$predicate` returns
      * `false`. An `Err` skips both callbacks.
      *
+     * @since 1.1
+     *
      * @template F
      *
      * @param callable(T): bool $predicate
@@ -97,6 +111,8 @@ interface Result extends JsonSerializable
 
     /**
      * Recover from an `Err` with another step; an `Ok` passes through.
+     *
+     * @since 1.0
      *
      * @template U
      * @template F
@@ -114,6 +130,8 @@ interface Result extends JsonSerializable
      * `E` is not narrowed: the result keeps `E` even when `$type` covers all of it, and a `$type`
      * that can never occur in `E` is accepted (its handler then never runs).
      *
+     * @since 1.0
+     *
      * @template C of object
      * @template U
      * @template F
@@ -130,6 +148,8 @@ interface Result extends JsonSerializable
      * Side effect on the value (logging, metrics); returns the same instance. The callback's
      * return value is ignored, so any callable fits (`fn ($user) => $audit->record($user)`).
      *
+     * @since 1.0
+     *
      * @param callable(T): mixed $f
      */
     public function inspect(callable $f): static;
@@ -137,12 +157,16 @@ interface Result extends JsonSerializable
     /**
      * Side effect on the error; returns the same instance.
      *
+     * @since 1.0
+     *
      * @param callable(E): mixed $f
      */
     public function inspectErr(callable $f): static;
 
     /**
      * Handle both outcomes: `$result->match(ok: fn ($value) => …, err: fn ($error) => …)`.
+     *
+     * @since 1.0
      *
      * @template A
      * @template B
@@ -157,6 +181,8 @@ interface Result extends JsonSerializable
     /**
      * The value, or throws `UnwrapError` with the error as `$cause`.
      *
+     * @since 1.0
+     *
      * @return T
      *
      * @throws UnwrapError
@@ -165,6 +191,8 @@ interface Result extends JsonSerializable
 
     /**
      * The value, or throws `UnwrapError($message)` with the error as `$cause`.
+     *
+     * @since 1.0
      *
      * @return T
      *
@@ -175,6 +203,8 @@ interface Result extends JsonSerializable
     /**
      * The error, or throws `UnwrapError` with the value as `$cause`.
      *
+     * @since 1.0
+     *
      * @return E
      *
      * @throws UnwrapError
@@ -183,6 +213,8 @@ interface Result extends JsonSerializable
 
     /**
      * The value, or `$default`.
+     *
+     * @since 1.0
      *
      * @template U
      *
@@ -196,6 +228,8 @@ interface Result extends JsonSerializable
     /**
      * The value, or `$f($error)`.
      *
+     * @since 1.0
+     *
      * @template U
      *
      * @param callable(E): U $f
@@ -208,6 +242,8 @@ interface Result extends JsonSerializable
      * For `gen()`: `$value = yield from $result->bind();` evaluates to the value of an `Ok`,
      * or hands the `Err` to `gen()`, which stops the generator and returns it.
      *
+     * @since 1.0
+     *
      * @return Generator<int, Err<E>, mixed, T>
      */
     public function bind(): Generator;
@@ -217,6 +253,8 @@ interface Result extends JsonSerializable
      * The payload is kept as is: a `Throwable` error encodes as `{}` and a pure enum makes
      * `json_encode()` fail, so map such errors with `mapErr()` before crossing a boundary.
      *
+     * @since 1.0
+     *
      * @return array{ok: true, value: T}|array{ok: false, error: E}
      */
     #[NoDiscard]
@@ -224,6 +262,8 @@ interface Result extends JsonSerializable
 
     /**
      * Same as `toArray()`.
+     *
+     * @since 1.0
      *
      * @return array{ok: true, value: T}|array{ok: false, error: E}
      */

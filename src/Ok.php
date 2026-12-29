@@ -13,6 +13,8 @@ use UnitEnum;
 /**
  * Success: holds the value. Create one with `ok($value)` or `new Ok($value)`.
  *
+ * @since 1.0
+ *
  * @template-covariant T
  *
  * @implements Result<T, never>
@@ -20,6 +22,8 @@ use UnitEnum;
 final readonly class Ok implements Result
 {
     /**
+     * @since 1.0
+     *
      * @param T $value
      */
     public function __construct(
@@ -27,6 +31,8 @@ final readonly class Ok implements Result
     ) {}
 
     /**
+     * @since 1.0
+     *
      * @return true
      */
     #[Override]
@@ -37,6 +43,8 @@ final readonly class Ok implements Result
     }
 
     /**
+     * @since 1.0
+     *
      * @return false
      */
     #[Override]
@@ -47,6 +55,8 @@ final readonly class Ok implements Result
     }
 
     /**
+     * @since 1.0
+     *
      * @template U
      *
      * @param callable(T): U $f
@@ -60,6 +70,9 @@ final readonly class Ok implements Result
         return new self($f($this->value));
     }
 
+    /**
+     * @since 1.0
+     */
     #[Override]
     #[NoDiscard]
     public function mapErr(callable $f): static
@@ -68,6 +81,8 @@ final readonly class Ok implements Result
     }
 
     /**
+     * @since 1.0
+     *
      * @template U
      * @template F
      *
@@ -83,6 +98,8 @@ final readonly class Ok implements Result
     }
 
     /**
+     * @since 1.1
+     *
      * @template F
      *
      * @param callable(T): bool $predicate
@@ -97,6 +114,9 @@ final readonly class Ok implements Result
         return $predicate($this->value) ? $this : new Err($error($this->value));
     }
 
+    /**
+     * @since 1.0
+     */
     #[Override]
     #[NoDiscard]
     public function orElse(callable $f): static
@@ -104,6 +124,9 @@ final readonly class Ok implements Result
         return $this;
     }
 
+    /**
+     * @since 1.0
+     */
     #[Override]
     #[NoDiscard]
     public function catch(string|UnitEnum $type, callable $f): static
@@ -112,6 +135,8 @@ final readonly class Ok implements Result
     }
 
     /**
+     * @since 1.0
+     *
      * @param callable(T): mixed $f
      */
     #[Override]
@@ -122,6 +147,9 @@ final readonly class Ok implements Result
         return $this;
     }
 
+    /**
+     * @since 1.0
+     */
     #[Override]
     public function inspectErr(callable $f): static
     {
@@ -129,6 +157,8 @@ final readonly class Ok implements Result
     }
 
     /**
+     * @since 1.0
+     *
      * @template A
      *
      * @param callable(T): A $ok
@@ -142,6 +172,8 @@ final readonly class Ok implements Result
     }
 
     /**
+     * @since 1.0
+     *
      * @return T
      */
     #[Override]
@@ -151,6 +183,8 @@ final readonly class Ok implements Result
     }
 
     /**
+     * @since 1.0
+     *
      * @return T
      */
     #[Override]
@@ -160,6 +194,8 @@ final readonly class Ok implements Result
     }
 
     /**
+     * @since 1.0
+     *
      * @throws UnwrapError always: an `Ok` has no error.
      */
     #[Override]
@@ -169,6 +205,8 @@ final readonly class Ok implements Result
     }
 
     /**
+     * @since 1.0
+     *
      * @return T
      */
     #[Override]
@@ -179,6 +217,8 @@ final readonly class Ok implements Result
     }
 
     /**
+     * @since 1.0
+     *
      * @return T
      */
     #[Override]
@@ -189,6 +229,8 @@ final readonly class Ok implements Result
 
     /**
      * Never suspends: `yield from` evaluates to the value at once.
+     *
+     * @since 1.0
      *
      * @return Generator<int, Err<never>, mixed, T>
      */
@@ -201,6 +243,8 @@ final readonly class Ok implements Result
     }
 
     /**
+     * @since 1.0
+     *
      * @return array{ok: true, value: T}
      */
     #[Override]
@@ -211,6 +255,8 @@ final readonly class Ok implements Result
     }
 
     /**
+     * @since 1.0
+     *
      * @return array{ok: true, value: T}
      */
     #[Override]

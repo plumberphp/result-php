@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Plumber\Result\Tests;
 
+use Closure;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversFunction;
 use PHPUnit\Framework\ExpectationFailedException;
 use PHPUnit\Framework\TestCase;
 use Plumber\Result\Err;
+use Plumber\Result\Internal\TransactionBody;
 use Plumber\Result\Ok;
 use Plumber\Result\Result;
 use Plumber\Result\Tests\Fixtures\ConfigError;
@@ -20,6 +22,7 @@ use function Plumber\Result\all;
 use function Plumber\Result\err;
 use function Plumber\Result\ok;
 use function Plumber\Result\partition;
+use function Plumber\Result\rollback_on_err;
 
 /**
  * Functor and monad laws over generated values and functions (the counterpart of result-ts's
@@ -29,6 +32,8 @@ use function Plumber\Result\partition;
 #[CoversClass(Err::class)]
 #[CoversFunction('Plumber\Result\all')]
 #[CoversFunction('Plumber\Result\partition')]
+#[CoversFunction('Plumber\Result\rollback_on_err')]
+#[CoversClass(TransactionBody::class)]
 final class LawsTest extends TestCase
 {
     use AssertsResults;
@@ -40,6 +45,22 @@ final class LawsTest extends TestCase
         $env = getenv('RESULT_LAWS_SEED');
         $this->seed = is_string($env) && $env !== '' ? (int) $env : random_int(0, PHP_INT_MAX);
         $this->random = new Randomizer(new Mt19937($this->seed));
+    }
+
+    public function testRollbackOnErrWithAPlainRunnerIsIdentity(): void
+    {
+        $this->forAll(function (Result $m): void {
+            static::assertSame(
+                $m,
+                rollback_on_err(
+                    static function (Closure $run): void {
+                        $run();
+                    },
+                    static fn(): Result => $m,
+                ),
+                $this->message(),
+            );
+        });
     }
 
     public function testFunctorIdentity(): void
